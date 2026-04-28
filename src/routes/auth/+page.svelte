@@ -187,6 +187,10 @@
 		await oauthCallbackHandler();
 		form = $page.url.searchParams.get('form');
 
+		if (form === 'signup' || $page.url.searchParams.get('mode') === 'signup') {
+			mode = 'signup';
+		}
+
 		loaded = true;
 		setLogoImage();
 

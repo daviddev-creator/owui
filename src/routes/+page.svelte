@@ -1,10 +1,22 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, getContext } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { user } from '$lib/stores';
+	import { toast } from 'svelte-sonner';
+	import { page } from '$app/stores';
+
+	import { userSignIn, getSessionUser, updateUserTimezone } from '$lib/apis/auths';
+	import { getBackendConfig } from '$lib/apis';
+	import { config, user, socket } from '$lib/stores';
+	import { getUserTimezone } from '$lib/utils';
+
+	const i18n: any = getContext('i18n');
 
 	let scrollY = 0;
 	let mounted = false;
+
+	let loginEmail = '';
+	let loginPassword = '';
+	let loggingIn = false;
 
 	const handleStart = () => {
 		if ($user) {
@@ -12,6 +24,41 @@
 		} else {
 			goto('/auth');
 		}
+	};
+
+	const goToSignup = () => {
+		goto('/auth?form=signup');
+	};
+
+	const handleLogin = async () => {
+		if (!loginEmail || !loginPassword) {
+			toast.error('Email dan password wajib diisi');
+			return;
+		}
+
+		loggingIn = true;
+		const sessionUser = await userSignIn(loginEmail, loginPassword).catch((error) => {
+			toast.error(`${error}`);
+			return null;
+		});
+
+		if (sessionUser) {
+			toast.success("You're now logged in.");
+			if (sessionUser.token) {
+				localStorage.token = sessionUser.token;
+			}
+			$socket?.emit('user-join', { auth: { token: sessionUser.token } });
+			await user.set(sessionUser);
+			await config.set(await getBackendConfig());
+
+			const timezone = getUserTimezone();
+			if (sessionUser.token && timezone) {
+				updateUserTimezone(sessionUser.token, timezone);
+			}
+
+			goto('/chatting');
+		}
+		loggingIn = false;
 	};
 
 	const scrollTo = (id: string) => {
@@ -86,39 +133,85 @@
 	<section id="home" class="oh-hero">
 		<div class="oh-hero-bg"></div>
 		<div class="oh-hero-inner">
-			<div class="oh-hero-content" class:visible={mounted}>
-				<span class="oh-eyebrow">Indonesia's #1 Public Speaking Coach</span>
-				<h1 class="oh-hero-title">
-					Master The Art of <span class="oh-gold">Public Speaking</span> &amp; Influence
-				</h1>
-				<p class="oh-hero-sub">
-					Bersama Ongky Hojanto, kembangkan <strong>Personal, Performance, &amp; Profit</strong>
-					Anda melalui pelatihan komunikasi, motivasi, dan public speaking kelas dunia.
-				</p>
-				<div class="oh-hero-actions">
-					<button class="oh-btn oh-btn-primary" on:click={handleStart}>
-						Mulai Sekarang
-						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-							<path d="M5 12h14M13 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round" />
-						</svg>
-					</button>
-					<button class="oh-btn oh-btn-ghost" on:click={() => scrollTo('profile')}>
-						Pelajari Lebih Lanjut
-					</button>
+			<div class="oh-hero-grid">
+				<div class="oh-hero-content" class:visible={mounted}>
+					<span class="oh-eyebrow">Indonesia's #1 Public Speaking Coach</span>
+					<h1 class="oh-hero-title">
+						Master The Art of <span class="oh-gold">Public Speaking</span> &amp; Influence
+					</h1>
+					<p class="oh-hero-sub">
+						Bersama Ongky Hojanto, kembangkan <strong>Personal, Performance, &amp; Profit</strong>
+						Anda melalui pelatihan komunikasi, motivasi, dan public speaking kelas dunia.
+					</p>
+					<div class="oh-hero-actions">
+						<button class="oh-btn oh-btn-ghost" on:click={() => scrollTo('profile')}>
+							Pelajari Lebih Lanjut
+						</button>
+					</div>
+					<div class="oh-hero-stats">
+						<div class="oh-stat">
+							<span class="oh-stat-num">15+</span>
+							<span class="oh-stat-label">Tahun Pengalaman</span>
+						</div>
+						<div class="oh-stat">
+							<span class="oh-stat-num">500+</span>
+							<span class="oh-stat-label">Klien Korporat</span>
+						</div>
+						<div class="oh-stat">
+							<span class="oh-stat-num">10K+</span>
+							<span class="oh-stat-label">Peserta Training</span>
+						</div>
+					</div>
 				</div>
-				<div class="oh-hero-stats">
-					<div class="oh-stat">
-						<span class="oh-stat-num">15+</span>
-						<span class="oh-stat-label">Tahun Pengalaman</span>
-					</div>
-					<div class="oh-stat">
-						<span class="oh-stat-num">500+</span>
-						<span class="oh-stat-label">Klien Korporat</span>
-					</div>
-					<div class="oh-stat">
-						<span class="oh-stat-num">10K+</span>
-						<span class="oh-stat-label">Peserta Training</span>
-					</div>
+
+				<div class="oh-hero-login" class:visible={mounted}>
+					<form
+						class="oh-login-card"
+						on:submit|preventDefault={handleLogin}
+					>
+						<h3 class="oh-login-title">Masuk ke Akun Anda</h3>
+						<p class="oh-login-sub">Akses materi training & dashboard</p>
+
+						<label class="oh-field">
+							<span>Email</span>
+							<input
+								type="email"
+								bind:value={loginEmail}
+								placeholder="nama@email.com"
+								autocomplete="email"
+								required
+							/>
+						</label>
+
+						<label class="oh-field">
+							<span>Password</span>
+							<input
+								type="password"
+								bind:value={loginPassword}
+								placeholder="Masukkan password"
+								autocomplete="current-password"
+								required
+							/>
+						</label>
+
+						<button
+							type="submit"
+							class="oh-btn oh-btn-gold oh-btn-block"
+							disabled={loggingIn}
+						>
+							{loggingIn ? 'Memproses...' : 'Masuk'}
+						</button>
+
+						<div class="oh-login-divider"><span>atau</span></div>
+
+						<button type="button" class="oh-btn oh-btn-outline oh-btn-block" on:click={goToSignup}>
+							Buat Akun Baru
+						</button>
+
+						<p class="oh-login-foot">
+							Lupa password? <a href="/auth">Hubungi admin</a>
+						</p>
+					</form>
 				</div>
 			</div>
 		</div>
@@ -571,6 +664,19 @@
 		padding: 60px 24px;
 		width: 100%;
 	}
+	.oh-hero-grid {
+		display: grid;
+		grid-template-columns: 1.2fr 0.9fr;
+		gap: 64px;
+		align-items: center;
+	}
+	@media (max-width: 980px) {
+		.oh-hero-grid {
+			grid-template-columns: 1fr;
+			gap: 40px;
+		}
+	}
+
 	.oh-hero-content {
 		max-width: 780px;
 		opacity: 0;
@@ -580,6 +686,122 @@
 	.oh-hero-content.visible {
 		opacity: 1;
 		transform: translateY(0);
+	}
+
+	.oh-hero-login {
+		opacity: 0;
+		transform: translateY(30px);
+		transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+		transition-delay: 0.15s;
+		justify-self: end;
+		width: 100%;
+		max-width: 420px;
+	}
+	.oh-hero-login.visible {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	@media (max-width: 980px) {
+		.oh-hero-login {
+			justify-self: center;
+		}
+	}
+
+	.oh-login-card {
+		background: var(--white);
+		border: 1px solid var(--gray-light);
+		border-radius: 12px;
+		padding: 32px 28px;
+		box-shadow: 0 20px 50px rgba(124, 29, 29, 0.1);
+		display: flex;
+		flex-direction: column;
+		gap: 14px;
+	}
+	.oh-login-title {
+		font-family: 'Playfair Display', serif;
+		font-size: 24px;
+		font-weight: 700;
+		color: var(--navy);
+		margin: 0;
+	}
+	.oh-login-sub {
+		font-size: 14px;
+		color: var(--gray);
+		margin: -8px 0 8px;
+	}
+	.oh-field {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		font-size: 13px;
+		color: var(--text);
+		font-weight: 500;
+	}
+	.oh-field input {
+		font: inherit;
+		font-size: 15px;
+		font-weight: 400;
+		padding: 11px 14px;
+		border: 1.5px solid var(--gray-light);
+		border-radius: 8px;
+		background: var(--white);
+		color: var(--text);
+		transition: border-color 0.2s, box-shadow 0.2s;
+	}
+	.oh-field input:focus {
+		outline: none;
+		border-color: var(--gold);
+		box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+	}
+	.oh-btn-block {
+		width: 100%;
+		justify-content: center;
+		padding: 13px 24px;
+	}
+	.oh-btn-outline {
+		background: transparent;
+		color: var(--navy);
+		border: 1.5px solid var(--gray-light);
+	}
+	.oh-btn-outline:hover {
+		border-color: var(--gold);
+		color: var(--gold-deep);
+		background: rgba(220, 38, 38, 0.04);
+	}
+	.oh-btn[disabled] {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+	.oh-login-divider {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		margin: 6px 0;
+		color: var(--gray);
+		font-size: 12px;
+		text-transform: uppercase;
+		letter-spacing: 1px;
+	}
+	.oh-login-divider::before,
+	.oh-login-divider::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: var(--gray-light);
+	}
+	.oh-login-foot {
+		margin: 4px 0 0;
+		text-align: center;
+		font-size: 13px;
+		color: var(--gray);
+	}
+	.oh-login-foot a {
+		color: var(--gold-deep);
+		text-decoration: none;
+		font-weight: 600;
+	}
+	.oh-login-foot a:hover {
+		text-decoration: underline;
 	}
 
 	.oh-eyebrow {
