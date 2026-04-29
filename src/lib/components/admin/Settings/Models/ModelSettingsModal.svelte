@@ -5,11 +5,12 @@
 	const i18n = getContext('i18n');
 	const dispatch = createEventDispatcher();
 
-	import { models, config as _config } from '$lib/stores';
+	import { models, config as _config, settings } from '$lib/stores';
 	import { DEFAULT_CAPABILITIES } from '$lib/constants';
 	import { deleteAllModels } from '$lib/apis/models';
 	import { getModelsConfig, setModelsConfig, setDefaultPromptSuggestions } from '$lib/apis/configs';
 	import { getBackendConfig } from '$lib/apis';
+	import { updateUserSettings } from '$lib/apis/users';
 
 	import Modal from '$lib/components/common/Modal.svelte';
 	import ConfirmDialog from '$lib/components/common/ConfirmDialog.svelte';
@@ -134,6 +135,25 @@
 			promptSuggestions = promptSuggestions.filter((p) => p.content !== '');
 			promptSuggestions = await setDefaultPromptSuggestions(localStorage.token, promptSuggestions);
 			await _config.set(await getBackendConfig());
+
+			const newSettings = {
+				...$settings,
+				models: defaultModelIds.length > 0 ? defaultModelIds : ($settings?.models ?? []),
+				pinnedModels:
+					defaultPinnedModelIds.length > 0
+						? defaultPinnedModelIds
+						: ($settings?.pinnedModels ?? [])
+			};
+			settings.set(newSettings);
+			await updateUserSettings(localStorage.token, { ui: newSettings });
+
+			try {
+				if (defaultModelIds.length > 0) {
+					sessionStorage.setItem('selectedModels', JSON.stringify(defaultModelIds));
+				} else {
+					sessionStorage.removeItem('selectedModels');
+				}
+			} catch (e) {}
 
 			toast.success($i18n.t('Models configuration saved successfully'));
 			initHandler();

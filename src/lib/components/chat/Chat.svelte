@@ -719,7 +719,7 @@
 		}
 
 		const pageSubscribe = page.subscribe(async (p) => {
-			if (p.url.pathname === '/') {
+			if (p.url.pathname === '/chatting') {
 				await tick();
 				initNewChat();
 
@@ -1185,7 +1185,7 @@
 		await showArtifacts.set(false);
 
 		if ($page.url.pathname.includes('/c/')) {
-			window.history.replaceState(history.state, '', `/`);
+			window.history.replaceState(history.state, '', `/chatting`);
 		}
 
 		autoScroll = true;
