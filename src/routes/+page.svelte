@@ -114,7 +114,7 @@
 	<nav class="oh-nav" class:scrolled={scrollY > 50}>
 		<div class="oh-nav-inner">
 			<div class="oh-logo">
-				<span class="oh-logo-mark">OH</span>
+				<img src="/static/favicon.png" alt="OH" class="oh-logo-mark" />
 				<span class="oh-logo-text">Ongky Hojanto</span>
 			</div>
 			<ul class="oh-nav-links">
@@ -233,7 +233,7 @@
 				<div class="oh-profile-image">
 					<div class="oh-profile-photo">
 						<div class="oh-photo-frame">
-							<span class="oh-photo-initials">OH</span>
+							<img src="/static/favicon.png" alt="OH" class="oh-photo-initials" />
 						</div>
 					</div>
 					<div class="oh-profile-badge">
@@ -354,30 +354,33 @@
 		<div class="oh-container">
 			<div class="oh-section-head">
 				<span class="oh-eyebrow">Products</span>
-				<h2 class="oh-section-title">Buku, Audio, &amp; <span class="oh-gold">Video</span></h2>
+				<h2 class="oh-section-title">About Us</h2>
 				<div class="oh-divider"></div>
 			</div>
 			<div class="oh-products-grid">
 				<div class="oh-product">
-					<div class="oh-product-cover oh-cover-1">
-						<span>BOOK</span>
-					</div>
-					<h4>Public Speaking Mastery</h4>
-					<p>Buku panduan lengkap untuk menguasai seni berbicara di depan umum.</p>
+					<div class="oh-product-cover" style="background-image: url('/clients.jpg');"></div>
+					<h4>Clients</h4>
 				</div>
 				<div class="oh-product">
-					<div class="oh-product-cover oh-cover-2">
-						<span>AUDIO</span>
-					</div>
-					<h4>Motivation Audio Series</h4>
-					<p>Koleksi audio motivasi harian untuk membangun mindset juara.</p>
+					<div class="oh-product-cover" style="background-image: url('/private-coaching.jpg');"></div>
+					<h4>Private Coaching</h4>
 				</div>
 				<div class="oh-product">
-					<div class="oh-product-cover oh-cover-3">
-						<span>VIDEO</span>
-					</div>
-					<h4>Training Video Course</h4>
-					<p>Kursus video lengkap dengan studi kasus nyata dari berbagai industri.</p>
+					<div class="oh-product-cover" style="background-image: url('/upcoming-events.jpg');"></div>
+					<h4>Upcoming Events</h4>
+				</div>
+				<div class="oh-product">
+					<div class="oh-product-cover" style="background-image: url('/books.jpg');"></div>
+					<h4>Books</h4>
+				</div>
+				<div class="oh-product">
+					<div class="oh-product-cover" style="background-image: url('/join-membership.jpg');"></div>
+					<h4>Join Membership</h4>
+				</div>
+				<div class="oh-product">
+					<div class="oh-product-cover" style="background-image: url('/training-programs.jpg');"></div>
+					<h4>Training Programs</h4>
 				</div>
 			</div>
 		</div>
@@ -447,7 +450,7 @@
 			<div class="oh-footer-grid">
 				<div>
 					<div class="oh-logo">
-						<span class="oh-logo-mark">OH</span>
+						<img src="/static/favicon.png" alt="OH" class="oh-logo-mark" />
 						<span class="oh-logo-text">Ongky Hojanto</span>
 					</div>
 					<p class="oh-footer-tag">
@@ -562,16 +565,9 @@
 	.oh-logo-mark {
 		width: 40px;
 		height: 40px;
-		background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
-		color: var(--gold);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-family: 'Playfair Display', serif;
-		font-weight: 800;
-		font-size: 16px;
+		object-fit: contain;
 		border-radius: 6px;
-		letter-spacing: 0.5px;
+		display: block;
 	}
 	.oh-logo-text {
 		font-family: 'Playfair Display', serif;
@@ -1031,11 +1027,10 @@
 		border-radius: 8px;
 	}
 	.oh-photo-initials {
-		font-family: 'Playfair Display', serif;
-		font-size: 120px;
-		font-weight: 800;
-		color: var(--gold);
-		letter-spacing: -4px;
+		max-width: 70%;
+		max-height: 70%;
+		object-fit: contain;
+		filter: drop-shadow(0 4px 16px rgba(220, 38, 38, 0.3));
 	}
 	.oh-profile-badge {
 		position: absolute;
@@ -1186,40 +1181,39 @@
 	}
 	.oh-products-grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+		grid-template-columns: repeat(3, 1fr);
 		gap: 32px;
+	}
+	@media (max-width: 960px) {
+		.oh-products-grid {
+			grid-template-columns: repeat(2, 1fr);
+			gap: 24px;
+		}
+	}
+	@media (max-width: 560px) {
+		.oh-products-grid {
+			grid-template-columns: 1fr;
+			gap: 20px;
+		}
 	}
 	.oh-product {
 		text-align: center;
 	}
 	.oh-product-cover {
-		aspect-ratio: 3/4;
-		border-radius: 8px;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		font-family: 'Playfair Display', serif;
-		font-weight: 800;
-		font-size: 22px;
-		letter-spacing: 4px;
-		margin-bottom: 20px;
+		width: 100%;
+		max-width: 354px;
+		aspect-ratio: 354 / 265;
+		border-radius: 12px;
+		margin: 0 auto 20px;
 		box-shadow: 0 16px 32px rgba(10, 31, 61, 0.15);
-		transition: transform 0.35s;
+		transition: transform 0.35s, box-shadow 0.35s;
+		background-size: cover;
+		background-position: center;
+		background-repeat: no-repeat;
 	}
 	.oh-product:hover .oh-product-cover {
 		transform: translateY(-6px);
-	}
-	.oh-cover-1 {
-		background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
-		color: var(--gold);
-	}
-	.oh-cover-2 {
-		background: linear-gradient(135deg, var(--gold-deep) 0%, var(--gold) 100%);
-		color: var(--navy-deep);
-	}
-	.oh-cover-3 {
-		background: linear-gradient(135deg, var(--navy-deep) 0%, #1a3563 100%);
-		color: var(--gold-light);
+		box-shadow: 0 24px 44px rgba(124, 29, 29, 0.25);
 	}
 	.oh-product h4 {
 		font-family: 'Playfair Display', serif;
